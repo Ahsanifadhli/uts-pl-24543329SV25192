@@ -25,6 +25,25 @@ class FavoritController extends Controller
     {
         $userId = $request->user()->id;
 
+        // Catatan milik pengguna lain diperlakukan seolah tidak ada,
+        // agar keberadaannya tidak terungkap.
+        if ($catatan->user_id !== $userId) {
+            return response()->json([
+                'message' => 'Catatan tidak ditemukan.',
+            ], 404);
+        }
+
+        // Catatan yang sudah menjadi favorit tidak boleh difavoritkan lagi.
+        $sudahFavorit = Favorit::where('user_id', $userId)
+            ->where('catatan_id', $catatan->id)
+            ->exists();
+
+        if ($sudahFavorit) {
+            return response()->json([
+                'message' => 'Catatan sudah menjadi favorit.',
+            ], 409);
+        }
+
         if (Favorit::where('user_id', $userId)->count() >= self::BATAS_FAVORIT) {
             return response()->json([
                 'message' => 'Batas tiga catatan favorit sudah tercapai.',

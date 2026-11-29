@@ -31,4 +31,35 @@ class FavoritTest extends TestCase
         // Jumlah favorit pengguna tetap tiga.
         $this->assertDatabaseCount('favorits', 3);
     }
+
+    public function test_tidak_bisa_memfavoritkan_catatan_milik_orang_lain(): void
+    {
+        $user = User::factory()->create();
+        $orangLain = User::factory()->create();
+        $catatanOrangLain = Catatan::factory()->for($orangLain)->create();
+
+        $this->actingAs($user)
+            ->postJson("/api/catatan/{$catatanOrangLain->id}/favorit")
+            ->assertStatus(404);
+
+        $this->assertDatabaseCount('favorits', 0);
+    }
+
+    public function test_catatan_yang_sama_tidak_bisa_difavoritkan_dua_kali(): void
+    {
+        $user = User::factory()->create();
+        $catatan = Catatan::factory()->for($user)->create();
+
+        // Favorit pertama berhasil.
+        $this->actingAs($user)
+            ->postJson("/api/catatan/{$catatan->id}/favorit")
+            ->assertStatus(201);
+
+        // Favorit kedua atas catatan yang sama ditolak.
+        $this->actingAs($user)
+            ->postJson("/api/catatan/{$catatan->id}/favorit")
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('favorits', 1);
+    }
 }
