@@ -1,0 +1,170 @@
+openapi: 3.0.3
+info:
+  title: SPIRA - Kontrak Fitur Catatan Favorit
+  description: Kontrak endpoint untuk menandai catatan sebagai favorit, dengan batas paling banyak tiga favorit per pengguna.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000/api
+    description: Server lokal melalui docker compose
+
+security:
+  - bearerAuth: []
+
+paths:
+  /catatan/{catatan}/favorit:
+    post:
+      summary: Menandai catatan sebagai favorit
+      description: Menandai satu catatan milik pengguna sebagai favorit. Pengguna hanya boleh memiliki paling banyak tiga catatan favorit.
+      parameters:
+        - $ref: '#/components/parameters/CatatanId'
+      responses:
+        '201':
+          description: Catatan berhasil ditandai sebagai favorit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Favorit'
+        '401':
+          description: Pengguna belum masuk atau token tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Catatan tidak ditemukan atau bukan milik pengguna.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Catatan sudah menjadi favorit pengguna ini.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Batas tiga catatan favorit sudah tercapai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Membatalkan catatan dari favorit
+      description: Menghapus tanda favorit dari sebuah catatan milik pengguna.
+      parameters:
+        - $ref: '#/components/parameters/CatatanId'
+      responses:
+        '200':
+          description: Tanda favorit berhasil dihapus.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pesan'
+        '401':
+          description: Pengguna belum masuk atau token tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Catatan tidak ditemukan, bukan milik pengguna, atau belum menjadi favorit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /favorit:
+    get:
+      summary: Menampilkan daftar catatan favorit pengguna
+      description: Mengembalikan seluruh catatan yang ditandai favorit oleh pengguna yang sedang masuk.
+      responses:
+        '200':
+          description: Daftar catatan favorit berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Catatan'
+        '401':
+          description: Pengguna belum masuk atau token tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token Sanctum dikirim melalui header Authorization.
+
+  parameters:
+    CatatanId:
+      name: catatan
+      in: path
+      required: true
+      description: Id catatan yang akan ditandai atau dibatalkan sebagai favorit.
+      schema:
+        type: integer
+        example: 12
+
+  schemas:
+    Catatan:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        user_id:
+          type: integer
+          example: 1
+        nama_catatan:
+          type: string
+          example: Catatan Kuliah Basis Data
+        pemateri:
+          type: string
+          example: Bapak Galih
+        tempat:
+          type: string
+          example: Ruang 2.1
+        tanggal:
+          type: string
+          format: date
+          example: "2026-11-20"
+        isi_catatan:
+          type: string
+          example: Ringkasan materi normalisasi tabel.
+
+    Favorit:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 3
+        user_id:
+          type: integer
+          example: 1
+        catatan_id:
+          type: integer
+          example: 12
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-11-29T10:15:00Z"
+
+    Pesan:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Catatan dihapus dari favorit.
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Batas tiga catatan favorit sudah tercapai.
