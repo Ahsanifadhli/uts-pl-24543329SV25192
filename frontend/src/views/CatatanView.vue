@@ -13,6 +13,9 @@ const form = ref(kosong())
 const editingId = ref(null)
 const referensiText = ref('')
 
+const favoritIds = ref([])
+const favoritError = ref('')
+
 function kosong() {
   return {
     nama_catatan: '',
@@ -32,6 +35,33 @@ async function muatCatatan() {
     error.value = 'Gagal memuat catatan.'
   } finally {
     loading.value = false
+  }
+}
+
+async function muatFavorit() {
+  try {
+    const response = await api.get('/favorit')
+    favoritIds.value = response.data.map((c) => c.id)
+  } catch {
+    // Daftar favorit hanya penanda, abaikan bila gagal dimuat.
+  }
+}
+
+function isFavorit(id) {
+  return favoritIds.value.includes(id)
+}
+
+async function toggleFavorit(catatan) {
+  favoritError.value = ''
+  try {
+    if (isFavorit(catatan.id)) {
+      await api.delete(`/catatan/${catatan.id}/favorit`)
+    } else {
+      await api.post(`/catatan/${catatan.id}/favorit`)
+    }
+    await muatFavorit()
+  } catch (e) {
+    favoritError.value = e.response?.data?.message || 'Gagal mengubah favorit.'
   }
 }
 
@@ -97,7 +127,10 @@ async function logout() {
   router.push({ name: 'login' })
 }
 
-onMounted(muatCatatan)
+onMounted(() => {
+  muatCatatan()
+  muatFavorit()
+})
 </script>
 
 <template>
@@ -148,6 +181,8 @@ onMounted(muatCatatan)
 
       <section class="card">
         <h2>Catatan Tersimpan ({{ daftar.length }})</h2>
+        <p class="hint">Tandai paling banyak tiga catatan sebagai favorit dengan tombol bintang.</p>
+        <p v-if="favoritError" class="error">{{ favoritError }}</p>
         <p v-if="loading">Memuat...</p>
         <p v-else-if="daftar.length === 0" class="empty">Belum ada catatan.</p>
         <table v-else>
@@ -158,6 +193,7 @@ onMounted(muatCatatan)
               <th>Tempat</th>
               <th>Tanggal</th>
               <th>Referensi</th>
+              <th>Favorit</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -168,6 +204,16 @@ onMounted(muatCatatan)
               <td>{{ c.tempat }}</td>
               <td>{{ c.tanggal ? c.tanggal.substring(0, 10) : '-' }}</td>
               <td>{{ (c.referensi || []).join(', ') || '-' }}</td>
+              <td>
+                <button
+                  class="mini star"
+                  :class="{ aktif: isFavorit(c.id) }"
+                  :title="isFavorit(c.id) ? 'Batalkan favorit' : 'Jadikan favorit'"
+                  @click="toggleFavorit(c)"
+                >
+                  {{ isFavorit(c.id) ? '★' : '☆' }}
+                </button>
+              </td>
               <td class="aksi">
                 <button class="mini" @click="editCatatan(c)">Ubah</button>
                 <button class="mini danger" @click="hapus(c.id)">Hapus</button>
@@ -247,4 +293,7 @@ th { color: #6b7280; font-size: 12px; text-transform: uppercase; }
 .mini.danger { background: #dc2626; }
 .error { color: #dc2626; font-size: 13px; }
 .empty { color: #9ca3af; }
+.hint { color: #6b7280; font-size: 13px; margin-top: 0; }
+.star { background: #e5e7eb; color: #6b7280; font-size: 15px; line-height: 1; }
+.star.aktif { background: #f59e0b; color: #fff; }
 </style>
