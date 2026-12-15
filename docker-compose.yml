@@ -45,6 +45,8 @@ services:
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      # Password akun admin awal; dibaca seeder, tidak ditulis di kode.
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD wajib diisi di .env}
     ports:
       - "8000:8000"
     # Memeriksa endpoint /health yang menguji basis data dan cache.
@@ -116,9 +118,10 @@ services:
     depends_on:
       - prometheus
     environment:
-      # Password admin diganti dari bawaan admin/admin demi keamanan dasar.
+      # Password admin WAJIB datang dari .env. Tidak ada nilai cadangan di sini
+      # agar tidak ada rahasia yang ikut ter-commit.
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-SpiraGrafana2026}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD wajib diisi di .env}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro

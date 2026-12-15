@@ -12,6 +12,14 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
     }
   ],
   "item": [
@@ -20,17 +28,27 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@spira.test\",\n  \"password\": \"password123\"\n}"
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/login",
-          "host": ["{{base_url}}"],
-          "path": ["login"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
         }
       },
       "event": [
@@ -52,13 +70,23 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/logout",
-          "host": ["{{base_url}}"],
-          "path": ["logout"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "logout"
+          ]
         }
       }
     },
@@ -67,13 +95,23 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/catatan",
-          "host": ["{{base_url}}"],
-          "path": ["catatan"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "catatan"
+          ]
         }
       }
     },
@@ -82,13 +120,24 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/catatan/1",
-          "host": ["{{base_url}}"],
-          "path": ["catatan", "1"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "catatan",
+            "1"
+          ]
         }
       }
     },
@@ -97,9 +146,18 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -107,8 +165,12 @@
         },
         "url": {
           "raw": "{{base_url}}/catatan",
-          "host": ["{{base_url}}"],
-          "path": ["catatan"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "catatan"
+          ]
         }
       }
     },
@@ -117,9 +179,18 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -127,8 +198,13 @@
         },
         "url": {
           "raw": "{{base_url}}/catatan/1",
-          "host": ["{{base_url}}"],
-          "path": ["catatan", "1"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "catatan",
+            "1"
+          ]
         }
       }
     },
@@ -137,13 +213,24 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Accept", "value": "application/json" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/catatan/1",
-          "host": ["{{base_url}}"],
-          "path": ["catatan", "1"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "catatan",
+            "1"
+          ]
         }
       }
     }
