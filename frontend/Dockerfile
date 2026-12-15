@@ -1,8 +1,9 @@
 # ============================================================
 # Tahap 1 — BUILD (Node.js)
 # Membangun aplikasi Vue menjadi berkas statis di folder dist/.
+# Versi dikunci sampai patch, varian alpine yang kecil.
 # ============================================================
-FROM node:20-alpine AS build
+FROM node:20.20.2-alpine AS build
 
 WORKDIR /app
 
@@ -20,16 +21,22 @@ COPY . .
 RUN npm run build
 
 # ============================================================
-# Tahap 2 — SERVE (Nginx)
-# Hanya menyajikan hasil build. Image akhir TIDAK memuat
-# node_modules maupun toolchain Node.
+# Tahap 2 — SERVE (Nginx tanpa hak root)
+# Memakai varian unprivileged resmi dari NGINX, yang sejak awal
+# berjalan sebagai pengguna biasa (uid 101) dan mendengarkan
+# pada port 8080 karena port di bawah 1024 butuh hak root.
+# Image akhir TIDAK memuat node_modules maupun toolchain Node.
 # ============================================================
-FROM nginx:1.27-alpine AS serve
+FROM nginxinc/nginx-unprivileged:1.27.5-alpine AS serve
 
-# Salin konfigurasi Nginx (SPA fallback + proxy /api ke backend)
+# Konfigurasi Nginx (SPA fallback + proxy /api ke backend)
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Salin hasil build dari tahap sebelumnya
+# Hasil build dari tahap sebelumnya
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
+
+# Ditulis eksplisit agar terlihat jelas bahwa container
+# tidak berjalan sebagai root.
+USER nginx
