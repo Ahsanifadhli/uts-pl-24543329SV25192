@@ -27,7 +27,14 @@ RUN npm run build
 # pada port 8080 karena port di bawah 1024 butuh hak root.
 # Image akhir TIDAK memuat node_modules maupun toolchain Node.
 # ============================================================
-FROM nginxinc/nginx-unprivileged:1.27.5-alpine AS serve
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine AS serve
+
+# Sebagian paket sistem sudah memiliki perbaikan di repositori Alpine
+# namun belum ikut terbangun ke dalam image dasar. Paket tersebut
+# dinaikkan di sini dan hak akses diturunkan kembali pada baris USER
+# di bagian akhir berkas ini.
+USER root
+RUN apk --no-cache upgrade
 
 # Konfigurasi Nginx (SPA fallback + proxy /api ke backend)
 COPY nginx.conf /etc/nginx/conf.d/default.conf

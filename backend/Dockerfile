@@ -1,13 +1,19 @@
 # Backend Laravel dijalankan dengan FrankenPHP (app server berbasis Caddy),
 # menggantikan "php artisan serve".
 # Versi image dikunci sampai tingkat patch dan memakai varian alpine yang kecil.
-FROM dunglas/frankenphp:1.9.1-php8.2-alpine
+FROM dunglas/frankenphp:1.14.1-php8.3-alpine
+
+# Paket sistem yang sudah memiliki perbaikan di repositori Alpine namun
+# belum ikut terbangun ke dalam image dasar dinaikkan di sini. Langkah ini
+# berjalan sebagai root saat membangun, sedangkan container yang berjalan
+# tetap memakai pengguna biasa sesuai baris USER di bagian akhir.
+RUN apk --no-cache upgrade
 
 # Ekstensi PHP yang dibutuhkan Laravel & MySQL
 RUN install-php-extensions pdo_mysql mbstring zip bcmath
 
 # Composer diambil dari image resmi, versinya juga dikunci sampai patch
-COPY --from=composer:2.8.12 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.4 /usr/bin/composer /usr/bin/composer
 
 # Pengguna biasa yang nantinya menjalankan aplikasi.
 # Dibuat lebih dulu agar berkas bisa langsung disalin atas namanya.

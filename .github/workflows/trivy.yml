@@ -1,0 +1,48 @@
+name: Pemindaian Keamanan Trivy
+
+on:
+  push:
+    branches: [main, dev, 'feature/**']
+  schedule:
+    # Setiap Senin pukul 02.00 UTC, yaitu 09.00 WIB.
+    # Pemindaian berkala diperlukan karena kerentanan baru
+    # dapat diumumkan tanpa ada perubahan kode sama sekali.
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+jobs:
+  pindai-image:
+    name: Pindai image ${{ matrix.layanan }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        layanan: [backend, frontend]
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Bangun image ${{ matrix.layanan }}
+        run: docker build -t spira-${{ matrix.layanan }}:pindai ./${{ matrix.layanan }}
+
+      - name: Pindai image dengan Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: spira-${{ matrix.layanan }}:pindai
+          version: v0.77.0
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          vuln-type: os,library
+          exit-code: '0'
+
+      - name: Pindai ulang dan gagalkan bila ada temuan kritis
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: spira-${{ matrix.layanan }}:pindai
+          version: v0.77.0
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          vuln-type: os,library
+          exit-code: '1'
