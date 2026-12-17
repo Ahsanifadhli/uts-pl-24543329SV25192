@@ -10,8 +10,10 @@ services:
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-    ports:
-      - "3306:3306"
+    # TIDAK ada pemetaan port ke host. Basis data hanya perlu dijangkau
+    # oleh service backend melalui jaringan internal Compose dengan nama
+    # "db", sehingga memetakan 3306 ke host hanya membuka satu pintu
+    # tambahan ke data tanpa manfaat apa pun bagi aplikasi.
     volumes:
       - spira_db_data:/var/lib/mysql
     healthcheck:
@@ -45,7 +47,12 @@ services:
       DB_DATABASE: ${DB_DATABASE}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
+      # Password akun admin awal; dibaca seeder, tidak ditulis di kode.
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD wajib diisi di .env}
     ports:
+      # Dipertahankan. Koleksi Postman yang menjadi bahan pengujian API
+      # menunjuk langsung ke localhost:8000, dan endpoint /health perlu
+      # dapat diperiksa dari host tanpa melewati Nginx.
       - "8000:8000"
     # Memeriksa endpoint /health yang menguji basis data dan cache.
     # /health membalas 503 bila ada komponen gagal, sehingga wget keluar
@@ -73,7 +80,10 @@ services:
     depends_on:
       - backend
     ports:
-      - "8080:80"
+      # Dipertahankan. Inilah satu-satunya pintu masuk pengguna ke
+      # aplikasi, sehingga tanpa pemetaan ini aplikasi tidak dapat dibuka
+      # sama sekali dari peramban.
+      - "8080:8080"
     logging:
       driver: "json-file"
       options:
@@ -101,6 +111,9 @@ services:
       - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     ports:
+      # Dipertahankan. Halaman /targets dan /alerts dibuka langsung dari
+      # peramban sebagai bukti pemantauan, dan Prometheus tidak memiliki
+      # antarmuka lain untuk keperluan tersebut.
       - "9090:9090"
     logging:
       driver: "json-file"
@@ -116,14 +129,17 @@ services:
     depends_on:
       - prometheus
     environment:
-      # Password admin diganti dari bawaan admin/admin demi keamanan dasar.
+      # Password admin WAJIB datang dari .env. Tidak ada nilai cadangan di sini
+      # agar tidak ada rahasia yang ikut ter-commit.
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-SpiraGrafana2026}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD wajib diisi di .env}
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
+      # Dipertahankan. Dasbor Grafana memang ditujukan untuk dilihat
+      # manusia, jadi aksesnya dari host tidak dapat dihindari.
       - "3000:3000"
     logging:
       driver: "json-file"
@@ -145,8 +161,11 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
-    ports:
-      - "8081:8080"
+    # TIDAK ada pemetaan port ke host. Prometheus mengambil metrik lewat
+    # jaringan internal pada alamat cadvisor:8080, sehingga antarmuka
+    # cAdvisor tidak perlu terbuka dari luar. Service ini memiliki akses
+    # baca ke soket Docker dan ke berkas sistem host, jadi menutupnya
+    # memberi pengurangan risiko yang paling besar di antara semuanya.
     logging:
       driver: "json-file"
       options:
@@ -166,8 +185,10 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/rootfs:ro
-    ports:
-      - "9100:9100"
+    # TIDAK ada pemetaan port ke host. Prometheus mengambilnya lewat
+    # jaringan internal pada alamat node-exporter:9100, dan metrik ini
+    # memaparkan rincian keadaan mesin host yang tidak perlu dibaca
+    # siapa pun dari luar.
     logging:
       driver: "json-file"
       options:
