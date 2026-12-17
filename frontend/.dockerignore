@@ -7,11 +7,23 @@ dist
 .env.*
 !.env.example
 
-# Berkas Docker
+# Berkas pengujian — tidak dibutuhkan image yang berjalan
+tests
+__tests__
+*.spec.js
+*.test.js
+vitest.config.js
+
+# Berkas Docker & integrasi berkelanjutan
 Dockerfile
 .dockerignore
+.github
+
+# Dokumentasi
+*.md
 
 # Git & editor
 .git
+.gitignore
 .idea
 .vscode

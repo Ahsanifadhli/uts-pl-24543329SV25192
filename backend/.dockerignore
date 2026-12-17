@@ -2,21 +2,33 @@
 /vendor
 /node_modules
 
-# Berkas rahasia & lingkungan lokal
+# Berkas rahasia & lingkungan lokal.
+# Pola diperluas agar varian seperti .env.local ikut tertutup.
 .env
+.env.*
 .env.backup
+
+# Berkas pengujian — tidak dibutuhkan image yang berjalan,
+# dan menyimpannya di image hanya memperbesar permukaan.
+/tests
+phpunit.xml
+.phpunit.result.cache
+/.phpunit.cache
 
 # Basis data lokal & cache
 /storage/*.key
 /storage/logs/*.log
-.phpunit.result.cache
-/.phpunit.cache
 
-# Berkas Docker
+# Berkas Docker & integrasi berkelanjutan
 Dockerfile
 .dockerignore
+/.github
+
+# Dokumentasi
+*.md
 
 # Git & editor
 /.git
+/.gitignore
 .idea
 .vscode
