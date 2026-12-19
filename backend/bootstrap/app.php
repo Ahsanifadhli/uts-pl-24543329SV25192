@@ -19,8 +19,18 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Laravel secara bawaan mengarahkan permintaan tanpa token ke rute
+        // bernama login. Aplikasi ini hanya menyediakan API dan tidak memiliki
+        // rute tersebut, sehingga pengarahan itu berakhir sebagai error 500
+        // beserta halaman debug. Nilai null mematikan pengarahan tersebut.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Seluruh error pada rute /api/ dibalas dalam bentuk JSON, tidak
+        // peduli header Accept yang dikirim pengguna. Tanpa aturan ini
+        // Laravel membalas dengan halaman HTML, dan bentuk itulah yang
+        // sebelumnya membocorkan stack trace beserta isi environment.
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();
